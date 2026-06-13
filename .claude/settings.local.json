@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.seavantage.com)",
+      "WebFetch(domain:terminal49.com)"
+    ]
+  }
+}

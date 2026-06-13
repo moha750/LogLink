@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  LogLink — سيناريو العرض (3 دقائق)
+  1) القصة (40 ث): افتح صفحة الهبوط ومرّر ببطء — السفينة تُفرّغ، العدّاد الثلاثي
+     يبدأ، الغرامة ترتفع، ثم LogLink ينقذ. «هذه قصة كل حاوية في الدمام اليوم.»
+  2) المشكلة بالأرقام (20 ث): 15.4 مليار دولار غرامات عالميًا، والقواعد السعودية
+     تتغيّر كل شهرين تقريبًا عبر تعاميم الهيئة العامة للموانئ.
+  3) الديمو الحي (60 ث): افتح اللوحة → أضف حاوية أمام اللجنة → شاهد العدّاد يبدأ →
+     اضغط «ولّد خطاب اعتراض».
+  4) النموذج والسوق (30 ث): التسعير + العميل = المخلّص الجمركي (قناة توزيع).
+  5) رؤية 2030 (20 ث): تقليص Dwell Time ورفع ترتيب مؤشر الأداء اللوجستي.
+  6) الصدق (10 ث): النموذج مثبت عالميًا، غير موطّن محليًا، وخندقنا التوطين التنظيمي.
+
+  ⚠️ تحذير دقّة: كل الأرقام في هذا النموذج «بيانات تجريبية توضيحية».
+     فترات السماح بالريال والأيام منشورة في تعاميم مؤقتة وتتغيّر. تحققوا من
+     mawani.gov.sa وصفحات السعودية لدى الخطوط الملاحية قبل العرض، واستبدلوا
+     القيم بالموثّقة مع كتابة المصدر والتاريخ تحت كل رقم.
+  ============================================================================
+-->
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogLink — من غرامات التشغيل إلى استدامة التشغيل</title>
+  <meta name="description" content="منصة ذكية تتابع مهلة كل حاوية في الموانئ السعودية وتنبّهك قبل أن تبدأ الغرامة، وتولّد خطاب الاعتراض تلقائيًا." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- شريط التنقّل -->
+  <nav class="nav" id="nav">
+    <a class="brand" href="#top">
+      <img class="mark" src="logo.svg" alt="LogLink" />
+    </a>
+    <a class="btn btn-primary nav-cta" href="#cta">اطلب عرضًا</a>
+  </nav>
+
+  <!-- ====================== القصة (Scrollytelling) ====================== -->
+  <!-- ====================== القصة العمودية (Vertical Scrollytelling) ====================== -->
+  <section class="story" id="top">
+
+    <!-- لوحة WebGL مثبّتة (تتحوّل مع كل مشهد) -->
+    <div class="viz" id="stage">
+      <div class="sky" id="sky"></div>
+      <canvas id="gl"></canvas>
+      <div class="alarm-tint" id="alarmTint"></div>
+      <div class="grade"></div>
+      <div class="grain"></div>
+    </div>
+
+    <!-- ألواح القصة تمرّ فوق اللوحة -->
+    <div class="panels">
+
+      <!-- 0 — الهيرو -->
+      <article class="panel center hero-panel in" data-scene="0">
+        <div class="panel-inner" id="hero">
+          <h1>تخيّل أنّ الوقت<br>يُحسب ضدّك!</h1>
+          <p class="lead">كل ساعةٍ تتأخّر فيها حاوياتك في الميناء، لها ثمنٌ يتراكم في صمت.</p>
+          <div class="scroll-hint">مرّر لأكتشاف الرحلة<span class="arrow"></span></div>
+        </div>
+      </article>
+
+      <!-- 1 — الوصول -->
+      <article class="panel" data-scene="1">
+        <div class="panel-inner">
+          <div class="scene-text">
+            <span class="eyebrow">المشهد الأول</span>
+            <h2>ها هي سفينتك ترسو في ميناء الدمام</h2>
+            <p class="lead">لحظة تلامس أوّل حاوية الرصيف، يبدأ الوقت في العدّ دون أن يستأذنك.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2 — التفريغ وبدء العدّادات -->
+      <article class="panel" data-scene="2">
+        <div class="panel-inner">
+          <div class="scene-text">
+            <span class="eyebrow">المشهد الثاني</span>
+            <h2>ومن لحظة التفريغ… ثلاثة عدّادات تبدأ معًا</h2>
+            <p class="lead">لكل خطٍّ ملاحي ولكل ميناء قاعدةٌ مختلفة، وأنت الآن أمام ثلاث مهلٍ تركض في الوقت نفسه:</p>
+          </div>
+          <div class="counters" id="counters">
+            <div class="ctr" style="--c:#2FB873"><div class="lbl">أرضيات الميناء</div><div class="val tabular" id="c0">٠٥:٠٠:٠٠</div><div class="unit">حتى آخر يوم مجاني</div></div>
+            <div class="ctr" style="--c:#3D9BE0"><div class="lbl">تأخير الحاوية</div><div class="val tabular" id="c1">٠٧:١٢:٠٠</div><div class="unit">حتى آخر يوم مجاني</div></div>
+            <div class="ctr" style="--c:#E5484D"><div class="lbl">احتجاز الحاوية</div><div class="val tabular" id="c2">١٠:٤٥:٠٠</div><div class="unit">حتى آخر يوم مجاني</div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3 — تراكم الغرامة -->
+      <article class="panel" data-scene="3">
+        <div class="panel-inner">
+          <div class="scene-text">
+            <span class="eyebrow">المشهد الثالث</span>
+            <h2>وكل يومِ صمتٍ… يكبر معه الرقم</h2>
+            <p class="lead">تتابع عشرات الحاويات بجدول Excel واحد، وفي الأثناء تتراكم الغرامة أمام عينيك:</p>
+          </div>
+          <div class="fine-meter" id="fineMeter">
+            <div class="lbl" id="fineLbl">الغرامة المتراكمة</div>
+            <div class="amount tabular"><span id="fineNum">0</span> ريال</div>
+            <div class="tag">توضيحي — بيانات تجريبية</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4 — تدخّل LogLink -->
+      <article class="panel" data-scene="4">
+        <div class="panel-inner">
+          <div class="scene-text">
+            <span class="eyebrow">المشهد الرابع</span>
+            <h2>ثم يدخل LogLink… ويمسك الوقت عنك</h2>
+            <p class="lead">يحسب لك آخر يوم مجاني، ينبّهك مبكرًا، ويجهّز خطاب اعتراضك قبل أن تصل الفاتورة.</p>
+          </div>
+          <div class="wa-toast" id="waToast">
+            <div class="ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </div>
+            <div class="txt"><i data-lucide="triangle-alert" class="inline-ic"></i> تنبيه مبكّر: الحاوية <b>MSKU1234567</b> — تبقّى <b>يومان</b> على آخر يوم مجاني (تأخير الحاوية).<div class="time">LogLink · بريد إلكتروني · الآن</div></div>
+          </div>
+          <div class="rescue-badge" id="rescueBadge">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" stroke="#3D9BE0" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.3 2.3 4.7-4.6" stroke="#3D9BE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            وفّرت <span class="count" data-count-to="2400" data-count-arabic="1">٢٬٤٠٠</span> ريال على هذه الحاوية
+          </div>
+        </div>
+      </article>
+
+      <!-- 5 — الأثر -->
+      <article class="panel" data-scene="5">
+        <div class="panel-inner">
+          <div class="scene-text">
+            <span class="eyebrow">المشهد الأخير</span>
+            <h2>وحين تتحرك حاوياتك أسرع… يربح الجميع</h2>
+          </div>
+          <div class="impact" id="impact">
+            <div class="icard"><div class="vic"><i data-lucide="user-round"></i></div><div class="big">أنت</div><p>تتفادى الغرامة وتسحب في وقتها، فيظهر التوفير بالريال على كل حاوية.</p></div>
+            <div class="icard"><div class="vic"><i data-lucide="anchor"></i></div><div class="big">الميناء</div><p>حاوياتٌ تتحرك في موعدها تعني رصيفًا أكفأ وازدحامًا أقل.</p></div>
+            <div class="icard"><div class="vic"><i data-lucide="landmark"></i></div><div class="big">المملكة</div><p>كل حاوية أسرع تصبّ في مكانة المملكة كمركز لوجستي عالمي.</p></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ====================== كيف يعمل؟ ====================== -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">كيف يعمل</span>
+        <h2>ثلاث خطوات بين رقم البوليصة وتفادي الغرامة</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-ic"><i data-lucide="clipboard-list"></i></div>
+          <div class="step-n">الخطوة ١</div>
+          <h3>أدخل رقم البوليصة</h3>
+          <p>سجّل الحاوية بالميناء والخط الملاحي وتاريخ التفريغ — مرة واحدة فقط.</p>
+        </div>
+        <div class="step">
+          <div class="step-ic"><i data-lucide="bell-ring"></i></div>
+          <div class="step-n">الخطوة ٢</div>
+          <h3>LogLink يحسب وينبّه</h3>
+          <p>يحدّد «آخر يوم مجاني» لكل عدّاد، ويرسل تنبيهًا تصاعديًا قبل احتراق المهلة.</p>
+        </div>
+        <div class="step">
+          <div class="step-ic"><i data-lucide="file-check"></i></div>
+          <div class="step-n">الخطوة ٣</div>
+          <h3>اسحب أو اعترض في الوقت</h3>
+          <p>اسحب الحاوية قبل الغرامة، أو ولّد خطاب اعتراض/إعفاء جاهزًا بنقرة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== لمن LogLink؟ ====================== -->
+  <section class="section alt" id="who">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">لمن LogLink</span>
+        <h2>من يدير الوقت اليوم بالذاكرة وجداول Excel</h2>
+      </div>
+      <div class="audience">
+        <div class="aud-card">
+          <div class="aud-ic"><i data-lucide="briefcase"></i></div>
+          <div class="aud-body">
+            <div class="tier">العميل الأساسي</div>
+            <h3>المخلّص الجمركي ووكيل الشحن</h3>
+            <p>يدير مئات الحاويات لعشرات المستوردين شهريًا — نقطة تجميع للطلب وقناة توزيع.</p>
+          </div>
+          <div class="msg">«لوحة واحدة لكل عملائك. لا تضيّع يومًا مجانيًا في أي حاوية مرة أخرى.»</div>
+        </div>
+        <div class="aud-card">
+          <div class="aud-ic"><i data-lucide="package"></i></div>
+          <div class="aud-body">
+            <div class="tier">العميل الثانوي</div>
+            <h3>المستورد المتوسط والكبير</h3>
+            <p>مصانع وتجار جملة يتحمّلون الغرامة مباشرةً ويريدون رؤية فورية بالريال.</p>
+          </div>
+          <div class="msg">«اعرف بالريال كم تكلفك كل ساعة تأخير، قبل أن تأتي الفاتورة.»</div>
+        </div>
+        <div class="aud-card">
+          <div class="aud-ic"><i data-lucide="anchor"></i></div>
+          <div class="aud-body">
+            <div class="tier">المستفيد غير المباشر</div>
+            <h3>الهيئة العامة للموانئ / المشغّل</h3>
+            <p>تقليص زمن بقاء الحاوية يخدم أهدافهم ومؤشر الأداء اللوجستي للمملكة.</p>
+          </div>
+          <div class="msg">«حاويات تتحرك أسرع = ميناء أكفأ وترتيب لوجستي أعلى.»</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== رؤية 2030 ====================== -->
+  <section class="section" id="vision">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="vision-emblem">
+          <img src="vision-2030.svg" alt="رؤية السعودية 2030" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+          <span class="vis-fallback">رؤية السعودية <b>2030</b></span>
+        </div>
+        <span class="eyebrow">رؤية 2030</span>
+        <h2>كل يوم نُقصّره من بقاء الحاوية يخدم مستهدفات المملكة</h2>
+        <p>الخدمات اللوجستية ركيزة في رؤية 2030، وكفاءة الموانئ في قلبها. LogLink يُسرّع حركة الحاويات — وهذا يصبّ مباشرةً في الأرقام التي تستهدفها المملكة.</p>
+      </div>
+      <div class="vision-stats">
+        <div class="vstat">
+          <div class="vic"><i data-lucide="trending-up"></i></div>
+          <div class="vnum">المركز <span class="count" data-count-to="38">38</span></div>
+          <div class="vlbl">ترتيب المملكة عالميًا في مؤشر الأداء اللوجستي 2023، صعودًا من المركز 55 عام 2018.</div>
+          <div class="vsrc">البنك الدولي — مؤشر الأداء اللوجستي (LPI 2023)</div>
+        </div>
+        <div class="vstat">
+          <div class="vic"><i data-lucide="medal"></i></div>
+          <div class="vnum">أفضل <span class="count" data-count-to="10">10</span></div>
+          <div class="vlbl">مستهدف المملكة: الدخول ضمن أفضل 10 دول في الأداء اللوجستي بحلول 2030.</div>
+          <div class="vsrc">الاستراتيجية الوطنية للنقل والخدمات اللوجستية</div>
+        </div>
+        <div class="vstat">
+          <div class="vic"><i data-lucide="banknote"></i></div>
+          <div class="vnum"><span class="count" data-count-to="10">10</span>%</div>
+          <div class="vlbl">المساهمة المستهدفة لقطاع النقل والخدمات اللوجستية في الناتج المحلي بحلول 2030.</div>
+          <div class="vsrc">الاستراتيجية الوطنية للنقل والخدمات اللوجستية</div>
+        </div>
+        <div class="vstat">
+          <div class="vic"><i data-lucide="timer"></i></div>
+          <div class="vnum"><span class="count" data-count-to="24">24</span> ساعة</div>
+          <div class="vlbl">مستهدف فسح الحاويات ضمن مبادرات الهيئة العامة للموانئ «موانئ».</div>
+          <div class="vsrc">الهيئة العامة للموانئ (mawani.gov.sa)</div>
+        </div>
+      </div>
+      <p class="vision-note">دورنا في الصورة: كل يومٍ يوفّره LogLink من زمن بقاء الحاوية (Dwell Time) — بمنع احتراق المهل وتسريع السحب — يدعم كفاءة الموانئ، وترتيب المملكة في الأداء اللوجستي، ومساهمة القطاع في الناتج المحلي.</p>
+    </div>
+  </section>
+
+  <!-- ====================== التسعير ====================== -->
+  <section class="section sand" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">التسعير</span>
+        <h2>اشتراك شهري</h2>
+        <!-- <p>«لا استرداد، لا أتعاب» — يُسهّل قرار الشراء على المخلّص والمستورد.</p> -->
+      </div>
+      <div class="pricing">
+        <div class="plan">
+          <div class="ptag">تجريبي</div>
+          <h3>Starter</h3>
+          <div class="price">مجاني</div>
+          <div class="who">حتى 10 حاويات/شهر — لمستورد فردي يجرّب</div>
+          <ul>
+            <li>عدّادات المهلة الثلاثة</li>
+            <li>تنبيه واحد قبل الانتهاء</li>
+            <li>لوحة أساسية</li>
+          </ul>
+          <a class="btn btn-primary" href="#cta">ابدأ مجانًا</a>
+        </div>
+        <div class="plan featured">
+          <div class="ptag">الأفضل قيم</div>
+          <h3>Pro</h3>
+          <div class="price"><span class="count" data-count-to="200">200</span> <small>ريال/شهر</small></div>
+          <div class="who">حتى 150 حاوية — لمخلّص صغير أو مستورد متوسط</div>
+          <ul>
+            <li>كل ما في Starter</li>
+            <li>تنبيهات بريد إلكتروني تصاعدية</li>
+            <li>مولّد خطاب الاعتراض</li>
+            <li>تحليلات أداء</li>
+          </ul>
+          <a class="btn btn-primary" href="#cta">اطلب عرضًا</a>
+        </div>
+        <div class="plan">
+          <div class="ptag">مؤسسي</div>
+          <h3>Enterprise</h3>
+          <div class="price"><span class="count" data-count-to="800">800</span> <small>ريال/شهر</small></div>
+          <div class="who">لمكاتب التخليص ووكلاء الشحن</div>
+          <ul>
+            <li>حاويات غير محدودة</li>
+            <li>حسابات متعددة العملاء</li>
+            <li>تكامل API + تقارير شهرية</li>
+            <li>مدير حساب مخصّص</li>
+          </ul>
+          <a class="btn btn-primary" href="#cta">تواصل معنا</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== لماذا نحن ====================== -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">لماذا نحن</span>
+        <h2>النموذج مثبت عالميًا — لكنه غير موطّن محليًا</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why-list">
+          <div class="why-item"><div class="why-ic"><i data-lucide="refresh-cw"></i></div><b>قواعد الموانئ السعودية المتغيّرة</b><span>التعاميم تتغيّر كل شهرين تقريبًا — متابعة يدوية شبه مستحيلة. هذا خندقنا الأول.</span></div>
+          <div class="why-item"><div class="why-ic"><i data-lucide="languages"></i></div><b>اللغة العربية ومسار الإعفاءات</b><span>خطابات اعتراض عربية جاهزة، ومسار إعفاء عبر زاتكا/فسح مصمّم محليًا.</span></div>
+          <div class="why-item"><div class="why-ic"><i data-lucide="share-2"></i></div><b>قناة توزيع عبر المخلّصين</b><span>المخلّص الجمركي نقطة تجميع للطلب — نصل للمستوردين من خلاله.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== CTA ====================== -->
+  <section class="section alt cta-final" id="cta">
+    <div class="wrap">
+      <span class="eyebrow" style="justify-content:center">جرّب اللوحة</span>
+      <h2>شاهد العدّادات الحيّة ومولّد خطاب الاعتراض</h2>
+      <p>افتح لوحة التحكم التجريبية، أضف حاوية، وراقب كيف يحسب LogLink آخر يوم مجاني لحظيًا.</p>
+      <div class="actions" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="dashboard.html">جرّب اللوحة الآن</a>
+        <a class="btn btn-ghost" href="#how">كيف يعمل؟</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Footer ====================== -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="brand" href="#top">
+            <img class="mark" src="logo.svg" alt="LogLink" />
+          </a>
+          <p>منصة ذكية تتابع مهلة كل حاوية في الموانئ السعودية، وتنبّهك قبل بدء الغرامة، وتولّد خطاب الاعتراض تلقائيًا.</p>
+        </div>
+        <div class="foot-col">
+          <h4>المنصة</h4>
+          <a href="#how">كيف يعمل</a>
+          <a href="#pricing">التسعير</a>
+          <a href="dashboard.html">لوحة التحكم</a>
+        </div>
+        <div class="foot-col">
+          <h4>اكتشف</h4>
+          <a href="#who">لمن LogLink</a>
+          <a href="#vision">رؤية 2030</a>
+          <a href="#why">لماذا نحن</a>
+        </div>
+        <div class="foot-col">
+          <h4>ابدأ الآن</h4>
+          <a href="#cta">اطلب عرضًا</a>
+          <a href="dashboard.html">جرّب اللوحة</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 LogLink</span>
+        <span>منصة سعودية لإدارة مهل الحاويات والامتثال اللوجستي</span>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>if (window.lucide) lucide.createIcons();</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="landing.js"></script>
+
+  <!-- ظهور عناصر الأقسام الثابتة عند التمرير -->
+  <script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var sel = '.section-head, .step, .aud-card, .vstat, .vision-note, .plan, .why-item, ' +
+              '.cta-final .eyebrow, .cta-final h2, .cta-final p, .cta-final .actions, .foot-top, .foot-bottom';
+    var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+    if (!els.length) return;
+    els.forEach(function (el) {
+      el.classList.add('reveal');
+      // بعد انتهاء الحركة: حرّر الـtransform ليعمل الـhover (لا تُلغى الحركة، فيُعاد تشغيلها لاحقًا)
+      el.addEventListener('animationend', function (ev) {
+        if (ev.animationName === 'revealUp' && el.classList.contains('is-visible')) {
+          el.classList.remove('is-visible');
+          el.classList.add('revealed');
+          el.style.animationDelay = '';
+        }
+      });
+    });
+    function delayFor(el) {
+      var parent = el.parentElement;
+      if (!parent) return 0;
+      var sibs = Array.prototype.slice.call(parent.children).filter(function (c) {
+        return c.classList.contains('reveal');
+      });
+      return Math.min(Math.max(0, sibs.indexOf(el)) * 85, 340);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var el = e.target;
+        if (e.isIntersecting) {
+          el.classList.remove('revealed');
+          el.style.animationDelay = delayFor(el) + 'ms';
+          el.classList.add('is-visible');
+        } else {
+          // خرج من الشاشة → أعِده للحالة المخفية ليتحرّك ثانيةً عند العودة
+          el.classList.remove('is-visible', 'revealed');
+          el.style.animationDelay = '';
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+
+    /* ===== عدّ تصاعدي لكل الأرقام (count-up) — يُعاد عند كل دخول ===== */
+    var AR = '٠١٢٣٤٥٦٧٨٩';
+    function fmt(n, arabic) {
+      var s = Math.round(n).toLocaleString('en-US');
+      if (arabic) s = s.replace(/[0-9]/g, function (d) { return AR[+d]; }).replace(/,/g, '٬');
+      return s;
+    }
+    function countUp(el) {
+      if (el._raf) cancelAnimationFrame(el._raf);
+      var to = parseFloat(el.getAttribute('data-count-to'));
+      var arabic = el.getAttribute('data-count-arabic') === '1';
+      var dur = 2600, start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(to * eased, arabic);
+        if (p < 1) { el._raf = requestAnimationFrame(step); }
+        else { el.textContent = fmt(to, arabic); el._raf = null; }
+      }
+      el._raf = requestAnimationFrame(step);
+    }
+    var counts = Array.prototype.slice.call(document.querySelectorAll('.count'));
+    if (counts.length) {
+      var cio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) countUp(e.target);
+          else { e.target.textContent = fmt(0, e.target.getAttribute('data-count-arabic') === '1'); }
+        });
+      }, { threshold: 0.6 });
+      counts.forEach(function (el) { cio.observe(el); });
+    }
+  })();
+  </script>
+</body>
+</html>
