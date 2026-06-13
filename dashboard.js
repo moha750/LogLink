@@ -39,8 +39,7 @@
   // ----------------------------------------------------------
   const DAY = 86400000;
   const now = () => Date.now();
-  const AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
-  const toAr = (s) => String(s).replace(/[0-9]/g, (d) => AR[+d]);
+  const toAr = (s) => String(s); // أرقام إنجليزية (غربية)
   const pad = (n) => String(n).padStart(2, "0");
   const money = (n) => toAr(Math.round(n).toLocaleString("en-US"));
   const daysAgo = (n) => now() - n * DAY;
@@ -166,6 +165,8 @@
       cells[7].innerHTML = `<span class="status-pill ${worst}">${statusTxt}</span>`;
     });
     renderKPIs();
+    if (currentView === "alerts") renderAlerts();
+    else if (currentView === "objections") renderObjections();
   }
 
   function renderKPIs() {
@@ -185,6 +186,7 @@
     const avg = state.containers.length ? (dwellSum / state.containers.length) : 0;
     kDwell.textContent = toAr(avg.toFixed(1));
     kSaved.textContent = money(state.savedCumulative);
+    updateBadges();
   }
 
   // ----------------------------------------------------------
@@ -220,8 +222,11 @@
   }
   fPort.addEventListener("change", fillLines);
 
-  function openModal(m) { m.classList.add("open"); }
-  function closeModal(m) { m.classList.remove("open"); }
+  function syncScrollLock() {
+    document.body.classList.toggle("modal-open", !!document.querySelector(".modal-backdrop.open"));
+  }
+  function openModal(m) { m.classList.add("open"); syncScrollLock(); }
+  function closeModal(m) { m.classList.remove("open"); syncScrollLock(); }
 
   document.getElementById("addBtn").addEventListener("click", () => {
     fId.value = "";
@@ -249,6 +254,7 @@
   // ----------------------------------------------------------
   const letterModal = document.getElementById("letterModal");
   const letterBody = document.getElementById("letterBody");
+  let currentLetterCt = null;
 
   function buildLetter(ct) {
     const r = getRule(ct.port, ct.line);
@@ -285,30 +291,33 @@ ${overLines}
 عبر منصة LogLink`;
   }
 
-  rowsEl.addEventListener("click", (e) => {
+  document.querySelector(".dash-main").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-letter]");
     if (!btn) return;
     const k = +btn.getAttribute("data-letter");
     const ct = state.containers.find(c => c._k === k);
     if (!ct) return;
+    currentLetterCt = ct;
     letterBody.textContent = buildLetter(ct);
     openModal(letterModal);
   });
 
-  document.getElementById("copyLetter").addEventListener("click", async () => {
+  // ----------------------------------------------------------
+  // تحميل الخطاب PDF — عبر الطباعة (حفظ كـPDF). موثوق وعربيّته مثالية.
+  // ----------------------------------------------------------
+  const printEl = document.getElementById("printLetter");
+  document.getElementById("downloadLetter").addEventListener("click", () => {
     const text = letterBody.textContent;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (_) {
-      // بديل عند منع الحافظة
-      const ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch (e2) {}
-      document.body.removeChild(ta);
-    }
-    const toast = document.getElementById("copyToast");
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 1800);
+    const id = currentLetterCt ? currentLetterCt.id : "letter";
+    printEl.innerHTML =
+      '<div class="pl-head"><div class="pl-brand">LogLink</div>' +
+      '<div class="pl-sub">منصة إدارة مهل الحاويات والامتثال اللوجستي</div></div>' +
+      '<div class="pl-body"></div>';
+    printEl.querySelector(".pl-body").textContent = text;
+    const oldTitle = document.title;
+    document.title = "LogLink-اعتراض-" + id;
+    window.print();
+    setTimeout(() => { document.title = oldTitle; }, 800);
   });
 
   // إغلاق أي Modal
@@ -321,6 +330,164 @@ ${overLines}
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeModal(addModal); closeModal(letterModal); }
   });
+
+  // ----------------------------------------------------------
+  // إشعار عائم عام
+  // ----------------------------------------------------------
+  function showToast(msg) {
+    const toast = document.getElementById("copyToast");
+    toast.innerHTML = msg + ' <i data-lucide="check" class="inline-ic"></i>';
+    if (window.lucide) lucide.createIcons();
+    toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove("show"), 1800);
+  }
+
+  // ----------------------------------------------------------
+  // ملخّص حاوية (العدّادات + الأسوأ + الغرامة الإجمالية)
+  // ----------------------------------------------------------
+  function summarize(ct) {
+    const r = getRule(ct.port, ct.line);
+    const arr = [
+      { name: "أرضيات", s: counterState(ct.unloadTs, r.groundFreeDays, r.dailyFineSAR) },
+      { name: "تأخير الحاوية", s: counterState(ct.unloadTs, r.demurrageFreeDays, r.dailyFineSAR) },
+      { name: "احتجاز الحاوية", s: counterState(ct.unloadTs, r.detentionFreeDays, r.dailyFineSAR) }
+    ];
+    const worst = arr.some(x => x.s.state === "over") ? "over"
+      : arr.some(x => x.s.state === "warn") ? "warn" : "ok";
+    const totalFine = arr.reduce((a, x) => a + x.s.fine, 0);
+    const critical = arr.some(x => x.s.critical);
+    const shortPort = ct.port.replace(/\(.*\)/, "").trim();
+    return { arr, worst, totalFine, critical, shortPort };
+  }
+  const rankOf = (sum) => sum.worst === "over" ? 3 : (sum.critical ? 2 : (sum.worst === "warn" ? 1 : 0));
+
+  // ----------------------------------------------------------
+  // شارات التبويبات
+  // ----------------------------------------------------------
+  function setBadge(id, n) { const el = document.getElementById(id); if (el) el.textContent = n > 0 ? toAr(n) : ""; }
+  function updateBadges() {
+    const sums = state.containers.map(summarize);
+    setBadge("navAlerts", sums.filter(s => s.worst !== "ok" || s.critical).length);
+    setBadge("navObj", sums.filter(s => s.totalFine > 0).length);
+  }
+
+  // ----------------------------------------------------------
+  // عرض: التنبيهات
+  // ----------------------------------------------------------
+  function emptyState(icon, title, desc) {
+    return `<div class="empty-state"><div class="dic"><i data-lucide="${icon}"></i></div><h3>${title}</h3><p>${desc}</p></div>`;
+  }
+  function renderAlerts() {
+    const list = document.getElementById("alertsList");
+    const items = state.containers.map(ct => ({ ct, sum: summarize(ct) }))
+      .filter(x => x.sum.worst !== "ok" || x.sum.critical)
+      .sort((a, b) => rankOf(b.sum) - rankOf(a.sum));
+    if (!items.length) { list.innerHTML = emptyState("bell", "لا تنبيهات حالية", "كل الحاويات ضمن مهلتها المجانية."); }
+    else {
+      list.innerHTML = items.map(({ ct, sum }) => {
+        const risky = sum.arr.filter(x => x.s.state !== "ok");
+        const pills = risky.map(x => `<span class="status-pill ${x.s.state}">${x.name}: ${x.s.state === "over" ? x.s.sub : x.s.text}</span>`).join("");
+        const action = sum.worst === "over"
+          ? `<button class="row-action accent" data-letter="${ct._k}">ولّد خطاب اعتراض</button>`
+          : `<span class="muted-tag"><i data-lucide="mail" class="inline-ic"></i> تنبيه مُرسل بالبريد</span>`;
+        return `<div class="dcard ${sum.worst}">
+          <div class="dic"><i data-lucide="${sum.worst === "over" ? "triangle-alert" : "bell-ring"}"></i></div>
+          <div><div class="dtitle">${ct.id}</div><div class="dmeta">${sum.shortPort} · ${ct.line}</div><div class="dtags">${pills}</div></div>
+          <div class="dright">${action}</div>
+        </div>`;
+      }).join("");
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ----------------------------------------------------------
+  // عرض: الاعتراضات
+  // ----------------------------------------------------------
+  function renderObjections() {
+    const list = document.getElementById("objList");
+    const items = state.containers.map(ct => ({ ct, sum: summarize(ct) }))
+      .filter(x => x.sum.totalFine > 0)
+      .sort((a, b) => b.sum.totalFine - a.sum.totalFine);
+    if (!items.length) { list.innerHTML = emptyState("file-check", "لا اعتراضات مطلوبة", "لا توجد غرامات متراكمة على أي حاوية حتى الآن."); }
+    else {
+      const total = items.reduce((a, x) => a + x.sum.totalFine, 0);
+      const head = `<div class="obj-summary"><span>إجمالي محل الاعتراض على ${toAr(items.length)} حاوية</span><b>${money(total)} ريال</b></div>`;
+      list.innerHTML = head + items.map(({ ct, sum }) => `
+        <div class="dcard over">
+          <div class="dic"><i data-lucide="file-text"></i></div>
+          <div><div class="dtitle">${ct.id}</div><div class="dmeta">${sum.shortPort} · ${ct.line}</div>
+            <div class="dtags"><span class="status-pill over">غرامة تقديرية: ${money(sum.totalFine)} ريال</span></div></div>
+          <div class="dright"><button class="row-action accent" data-letter="${ct._k}">ولّد خطاب اعتراض</button></div>
+        </div>`).join("");
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ----------------------------------------------------------
+  // عرض: التحليلات
+  // ----------------------------------------------------------
+  function astat(icon, label, num, unit, cls) {
+    return `<div class="astat ${cls || ""}"><div class="kpi-ic"><i data-lucide="${icon}"></i></div><div class="lbl">${label}</div><div class="num tabular">${num}${unit ? ` <span class="unit">${unit}</span>` : ""}</div></div>`;
+  }
+  function bar(label, val, max, color) {
+    const pct = Math.round((val / (max || 1)) * 100);
+    return `<div class="bar"><div class="bar-top"><span>${label}</span><span>${toAr(val)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+  }
+  function renderAnalytics() {
+    const el = document.getElementById("analytics");
+    const sums = state.containers.map(summarize);
+    const exposure = sums.reduce((a, s) => a + s.totalFine, 0);
+    const okC = sums.filter(s => s.worst === "ok").length;
+    const warnC = sums.filter(s => s.worst === "warn").length;
+    const overC = sums.filter(s => s.worst === "over").length;
+    const dwell = state.containers.reduce((a, ct) => a + (now() - ct.unloadTs) / DAY, 0) / (state.containers.length || 1);
+    const byPort = {};
+    state.containers.forEach(ct => { const p = ct.port.replace(/\(.*\)/, "").trim(); byPort[p] = (byPort[p] || 0) + 1; });
+    const maxPort = Math.max.apply(null, Object.values(byPort).concat([1]));
+    const portBars = Object.keys(byPort).map(p => bar(p, byPort[p], maxPort, "linear-gradient(90deg, var(--sea), var(--amber))")).join("");
+    const total = state.containers.length || 1;
+    const statusBars = [
+      bar("ضمن المهلة", okC, total, "var(--safe)"),
+      bar("قريب من الانتهاء", warnC, total, "var(--amber)"),
+      bar("غرامة متراكمة", overC, total, "var(--alert)")
+    ].join("");
+    el.innerHTML = `
+      <div class="analytics-stats">
+        ${astat("container", "إجمالي الحاويات", toAr(state.containers.length), "")}
+        ${astat("triangle-alert", "تعرّض مالي تقديري", money(exposure), "ريال", "danger")}
+        ${astat("badge-check", "موفّر تراكميًا", money(state.savedCumulative), "ريال", "safe")}
+        ${astat("timer", "متوسط زمن البقاء", toAr(dwell.toFixed(1)), "يوم")}
+      </div>
+      <div class="charts">
+        <div class="chart"><h3>التوزيع حسب الميناء</h3><div class="bar-row">${portBars}</div></div>
+        <div class="chart"><h3>الحالة العامة للمحفظة</h3><div class="bar-row">${statusBars}</div></div>
+      </div>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  // ----------------------------------------------------------
+  // تبديل التبويبات
+  // ----------------------------------------------------------
+  let currentView = "containers";
+  function renderView(v) {
+    if (v === "alerts") renderAlerts();
+    else if (v === "objections") renderObjections();
+    else if (v === "analytics") renderAnalytics();
+  }
+  const navLinks = Array.prototype.slice.call(document.querySelectorAll(".sidebar a[data-view]"));
+  navLinks.forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const v = a.getAttribute("data-view");
+    currentView = v;
+    navLinks.forEach(x => x.classList.toggle("active", x === a));
+    document.querySelectorAll(".dash-view").forEach(sec => { sec.hidden = (sec.id !== "view-" + v); });
+    renderView(v);
+  }));
+
+  const settingsBtn = document.getElementById("saveSettings");
+  if (settingsBtn) settingsBtn.addEventListener("click", () => showToast("تم حفظ الإعدادات"));
 
   // ----------------------------------------------------------
   // إقلاع

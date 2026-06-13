@@ -14,8 +14,7 @@
   const ease = (t) => t * t * (3 - 2 * t);
   const lerp3 = (a, b, t) => [lerp(a[0],b[0],t), lerp(a[1],b[1],t), lerp(a[2],b[2],t)];
 
-  const AR = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
-  const toAr = (s) => String(s).replace(/[0-9]/g, (d) => AR[+d]);
+  const toAr = (s) => String(s); // أرقام إنجليزية (غربية)
   const pad = (n) => String(n).padStart(2, "0");
   const fmtMoney = (n) => toAr(Math.round(n).toLocaleString("en-US"));
   const hhmmss = (sec) => {

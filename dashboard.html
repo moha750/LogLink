@@ -27,53 +27,111 @@
     <!-- الشريط الجانبي -->
     <aside class="sidebar">
       <nav>
-        <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg> الحاويات</a>
-        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 0-6 6c0 5-2 6-2 6h16s-2-1-2-6a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> التنبيهات</a>
-        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H7l-3 3z"/></svg> الاعتراضات</a>
-        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> التحليلات</a>
-        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> الإعدادات</a>
+        <a class="active" href="#" data-view="containers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg> الحاويات</a>
+        <a href="#" data-view="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 0-6 6c0 5-2 6-2 6h16s-2-1-2-6a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> التنبيهات <span class="nav-badge" id="navAlerts"></span></a>
+        <a href="#" data-view="objections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H7l-3 3z"/></svg> الاعتراضات <span class="nav-badge" id="navObj"></span></a>
+        <a href="#" data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> التحليلات</a>
+        <a href="#" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> الإعدادات</a>
       </nav>
     </aside>
 
     <!-- المحتوى -->
     <main class="dash-main">
-      <h1>الحاويات النشطة</h1>
-      <p class="sub">عدّادات حيّة لكل مهلة، محسوبة لحظيًا من قواعد الميناء والخط الملاحي. الألوان: أخضر متّسع، كهرماني قريب، أحمر منتهٍ.</p>
 
-      <!-- KPIs -->
-      <section class="kpis">
-        <div class="kpi"><div class="lbl">الحاويات النشطة</div><div class="num tabular" id="kActive">0</div></div>
-        <div class="kpi danger"><div class="lbl">تنبيهات حرجة (أقل من 48 ساعة)</div><div class="num tabular" id="kCritical">0</div></div>
-        <div class="kpi"><div class="lbl">متوسط زمن البقاء</div><div class="num tabular" id="kDwell">0</div> <span class="unit">يوم</span></div>
-        <div class="kpi safe"><div class="lbl">الموفّر تراكميًا</div><div class="num tabular" id="kSaved">0</div> <span class="unit">ريال</span></div>
+      <!-- ============ عرض: الحاويات ============ -->
+      <section class="dash-view" id="view-containers">
+        <h1>الحاويات النشطة</h1>
+        <p class="sub">عدّادات حيّة لكل مهلة، محسوبة لحظيًا من قواعد الميناء والخط الملاحي. الألوان: أخضر متّسع، أزرق قريب، أحمر منتهٍ.</p>
+
+        <section class="kpis">
+          <div class="kpi"><div class="kpi-ic"><i data-lucide="container"></i></div><div class="lbl">الحاويات النشطة</div><div class="num tabular" id="kActive">0</div></div>
+          <div class="kpi danger"><div class="kpi-ic"><i data-lucide="triangle-alert"></i></div><div class="lbl">تنبيهات حرجة (أقل من 48 ساعة)</div><div class="num tabular" id="kCritical">0</div></div>
+          <div class="kpi"><div class="kpi-ic"><i data-lucide="timer"></i></div><div class="lbl">متوسط زمن البقاء</div><div class="num tabular" id="kDwell">0</div> <span class="unit">يوم</span></div>
+          <div class="kpi safe"><div class="kpi-ic"><i data-lucide="badge-check"></i></div><div class="lbl">الموفّر تراكميًا</div><div class="num tabular" id="kSaved">0</div> <span class="unit">ريال</span></div>
+        </section>
+
+        <div class="table-bar">
+          <h2>جدول الحاويات</h2>
+          <button class="btn btn-primary" id="addBtn" style="padding:11px 22px;font-size:0.94rem"><i data-lucide="plus" class="inline-ic"></i> أضف حاوية</button>
+        </div>
+        <p class="rules-note">القواعد المعروضة بيانات تجريبية توضيحية (المصدر والتاريخ يظهران تحت كل خط ملاحي) — تُستبدل بالتعرفة الرسمية من mawani.gov.sa قبل التشغيل.</p>
+
+        <div class="table-wrap">
+          <table class="containers">
+            <thead>
+              <tr>
+                <th>رقم الحاوية</th>
+                <th>الميناء</th>
+                <th>الخط الملاحي</th>
+                <th>تاريخ التفريغ</th>
+                <th>أرضيات</th>
+                <th>تأخير الحاوية</th>
+                <th>احتجاز الحاوية</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- شريط الجدول -->
-      <div class="table-bar">
-        <h2>جدول الحاويات</h2>
-        <button class="btn btn-primary" id="addBtn" style="padding:11px 22px;font-size:0.94rem">+ أضف حاوية</button>
-      </div>
-      <p class="rules-note">القواعد المعروضة بيانات تجريبية توضيحية (المصدر والتاريخ يظهران تحت كل خط ملاحي) — تُستبدل بالتعرفة الرسمية من mawani.gov.sa قبل التشغيل.</p>
+      <!-- ============ عرض: التنبيهات ============ -->
+      <section class="dash-view" id="view-alerts" hidden>
+        <h1>التنبيهات</h1>
+        <p class="sub">حاويات تقترب من آخر يوم مجاني أو تجاوزته — مرتّبة حسب الأولوية. التنبيهات تُرسل بالبريد الإلكتروني تصاعديًا.</p>
+        <div id="alertsList" class="card-list"></div>
+      </section>
 
-      <!-- الجدول -->
-      <div class="table-wrap">
-        <table class="containers">
-          <thead>
-            <tr>
-              <th>رقم الحاوية</th>
-              <th>الميناء</th>
-              <th>الخط الملاحي</th>
-              <th>تاريخ التفريغ</th>
-              <th>أرضيات</th>
-              <th>تأخير الحاوية</th>
-              <th>احتجاز الحاوية</th>
-              <th>الحالة</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
+      <!-- ============ عرض: الاعتراضات ============ -->
+      <section class="dash-view" id="view-objections" hidden>
+        <h1>الاعتراضات</h1>
+        <p class="sub">حاويات تراكمت عليها غرامات — ولّد خطاب اعتراض/إعفاء جاهزًا لكل منها بنقرة.</p>
+        <div id="objList" class="card-list"></div>
+      </section>
+
+      <!-- ============ عرض: التحليلات ============ -->
+      <section class="dash-view" id="view-analytics" hidden>
+        <h1>التحليلات</h1>
+        <p class="sub">نظرة سريعة على المحفظة: التوزيع حسب الميناء، الحالة، والتعرّض المالي التقديري.</p>
+        <div id="analytics"></div>
+      </section>
+
+      <!-- ============ عرض: الإعدادات ============ -->
+      <section class="dash-view" id="view-settings" hidden>
+        <h1>الإعدادات</h1>
+        <p class="sub">إعدادات الحساب والتنبيهات ومصادر القواعد.</p>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-head"><i data-lucide="building-2"></i><h3>الحساب</h3></div>
+            <div class="field"><label>اسم المنشأة</label><input type="text" value="مكتب الخليج للتخليص الجمركي" /></div>
+            <div class="field"><label>نوع النشاط</label>
+              <select><option>مخلّص جمركي / وكيل شحن</option><option>مستورد</option><option>مشغّل ميناء</option></select>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div class="settings-head"><i data-lucide="mail"></i><h3>تنبيهات البريد الإلكتروني</h3></div>
+            <div class="field"><label>البريد المستلِم للتنبيهات</label><input type="email" placeholder="alerts@gulf-clearance.sa" /></div>
+            <div class="form-row">
+              <div class="field"><label>التنبيه الأول قبل</label>
+                <select><option>72 ساعة</option><option selected>48 ساعة</option><option>24 ساعة</option></select>
+              </div>
+              <div class="field"><label>التذكير المتكرّر</label>
+                <select><option>كل 12 ساعة</option><option selected>كل 24 ساعة</option><option>إيقاف</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div class="settings-head"><i data-lucide="database"></i><h3>مصادر القواعد</h3></div>
+            <p class="settings-note">فترات السماح والرسوم الحالية <b>بيانات تجريبية توضيحية</b>. تُستبدل بالتعرفة الرسمية من الهيئة العامة للموانئ والخطوط الملاحية قبل التشغيل.</p>
+            <div class="field"><label>المصدر المعتمد</label><input type="text" value="mawani.gov.sa" /></div>
+          </div>
+        </div>
+        <div class="modal-actions" style="margin-top:8px">
+          <button class="btn btn-primary" id="saveSettings"><i data-lucide="check" class="inline-ic"></i> حفظ الإعدادات</button>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -116,13 +174,16 @@
       <p class="modal-sub">مسودة رسمية مولّدة تلقائيًا ببيانات الحاوية. راجعها قبل الإرسال.</p>
       <div class="letter" id="letterBody"></div>
       <div class="modal-actions">
-        <button class="btn btn-primary" id="copyLetter">انسخ الخطاب</button>
-        <span style="align-self:center;font-size:0.8rem;color:var(--foam-55)">يُرفع عبر خدمة زاتكا للإعفاء من الأرضيات (تكامل مستقبلي).</span>
+        <button class="btn btn-primary" id="downloadLetter"><i data-lucide="download" class="inline-ic"></i> تحميل خطاب الاعتراض (PDF)</button>
+        <!-- <span style="align-self:center;font-size:0.8rem;color:var(--foam-55)">مسودة جاهزة للرفع عبر خدمة زاتكا للإعفاء (تكامل مستقبلي).</span> -->
       </div>
     </div>
   </div>
 
   <div class="toast-copy" id="copyToast">تم نسخ الخطاب <i data-lucide="check" class="inline-ic"></i></div>
+
+  <!-- ورقة الخطاب للطباعة/الحفظ كـPDF (تظهر في الطباعة فقط) -->
+  <div id="printLetter" class="print-letter" aria-hidden="true"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>if (window.lucide) lucide.createIcons();</script>
